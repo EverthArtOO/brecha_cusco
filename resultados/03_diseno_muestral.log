@@ -1,0 +1,104 @@
+------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  D:\brecha_cusco\resultados/03_diseno_muestral.log
+  log type:  text
+ opened on:  26 Dec 2026, 16:36:55
+
+. 
+. * 1. Declarar el diseño en las dos bases
+. foreach b in nacional cusco {
+  2.     use "data_clean/enaho2025_`b'.dta", clear
+  3.     svyset conglome [pweight = fac500a], strata(estrato)
+  4.     save "data_clean/enaho2025_`b'.dta", replace
+  5. }
+
+      pweight: fac500a
+          VCE: linearized
+  Single unit: missing
+     Strata 1: estrato
+         SU 1: conglome
+        FPC 1: <zero>
+file data_clean/enaho2025_nacional.dta saved
+
+      pweight: fac500a
+          VCE: linearized
+  Single unit: missing
+     Strata 1: estrato
+         SU 1: conglome
+        FPC 1: <zero>
+file data_clean/enaho2025_cusco.dta saved
+
+. 
+. * 2. Informalidad: Cusco y resto del país
+. use "data_clean/enaho2025_nacional.dta", clear
+
+. svy: mean informal, over(cusco)
+(running mean on estimation sample)
+
+Survey: Mean estimation
+
+Number of strata =       8           Number of obs   =      56,914
+Number of PSUs   =   5,356           Population size =  18,153,270
+                                     Design df       =       5,348
+
+------------------------------------------------------------------
+                 |             Linearized
+                 |       Mean   Std. Err.     [95% Conf. Interval]
+-----------------+------------------------------------------------
+c.informal@cusco |
+              0  |    .732347   .0039481      .7246071    .7400869
+              1  |    .823116   .0142152      .7952485    .8509836
+------------------------------------------------------------------
+
+. 
+. * 3. Ingreso promedio en Cusco, por sexo
+. svy, subpop(cusco): mean ingreso_mes, over(mujer)
+(running mean on estimation sample)
+
+Survey: Mean estimation
+
+Number of strata =       6              Number of obs   =      42,266
+Number of PSUs   =   3,849              Population size =  10,176,453
+                                        Subpop. no. obs =       1,744
+                                        Subpop. size    = 662,890.851
+                                        Design df       =       3,843
+
+---------------------------------------------------------------------
+                    |             Linearized
+                    |       Mean   Std. Err.     [95% Conf. Interval]
+--------------------+------------------------------------------------
+c.ingreso_mes@mujer |
+                 0  |    1444.26   68.92753      1309.122    1579.398
+                 1  |   1103.682   52.28509      1001.173    1206.192
+---------------------------------------------------------------------
+Note: 2 strata omitted because they contain no subpopulation members.
+
+. 
+. * 4. ¿Hay ingresos raros en Cusco?
+. summarize ingreso_mes if cusco == 1, detail
+
+                Ingreso laboral mensual (S/)
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     52.16667       27.08333
+ 5%       122.25             29
+10%     177.0833       29.83333       Obs               1,744
+25%     366.7562          31.25       Sum of Wgt.       1,744
+
+50%     815.7917                      Mean           1196.273
+                        Largest       Std. Dev.      1147.438
+75%     1583.708       6546.667
+90%     2813.083       7553.833       Variance        1316613
+95%       3528.5       7693.833       Skewness       1.761146
+99%     5136.583           8081       Kurtosis       6.818617
+
+. count if ingreso_mes < 50 & cusco == 1
+  17
+
+. 
+. log close
+      name:  <unnamed>
+       log:  D:\brecha_cusco\resultados/03_diseno_muestral.log
+  log type:  text
+ closed on:  26 Dec 2026, 16:36:55
+------------------------------------------------------------------------------------------------------------

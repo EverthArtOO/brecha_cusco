@@ -1,0 +1,149 @@
+------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  D:\brecha_cusco\resultados/04_validacion_informalidad.log
+  log type:  text
+ opened on:  26 Dec 2026, 16:38:56
+
+. 
+. * 2. Unir empleo y salud
+. use "data_raw/906-Modulo04/enaho01a-2023-400.dta", clear
+
+. rename *, lower
+  (all newnames==oldnames)
+
+. keep $llave p419a*
+
+. tempfile salud
+
+. save `salud'
+file C:\Users\LENOVO\AppData\Local\Temp\ST_4ca4_000001.tmp saved
+
+. 
+. use "data_raw/906-Modulo05/enaho01a-2023-500.dta", clear
+
+. rename *, lower
+  (all newnames==oldnames)
+
+. keep $llave ubigeo p204 p205 p206 p208a ocu500 p506r4 p507 ///
+>     p510a1 p512b fac500a ocupinf
+
+. merge 1:1 $llave using `salud', keep(master match) nogenerate
+(label LABQ already defined)
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                            86,654  
+    -----------------------------------------
+
+. 
+. * 3. Los mismos filtros de 2025
+. keep if (p204 == 1 & p205 == 2) | (p204 == 2 & p206 == 1)
+(1,575 observations deleted)
+
+. keep if ocu500 == 1 & p208a >= 14
+(26,426 observations deleted)
+
+. generate cusco = (substr(ubigeo, 1, 2) == "08")
+
+. 
+. * 4. La misma regla de 2025
+. destring p506r4, replace
+p506r4 already numeric; no replace
+
+. generate agro = inrange(p506r4, 111, 322)
+
+. egen seguro_empleador = anymatch(p419a1 p419a2 p419a3 p419a4), values(1)
+
+. generate informal = .
+(58,653 missing values generated)
+
+. replace informal = (p510a1 == 3 | (agro == 1 & p510a1 == 2)) if inlist(p507, 1, 2) & p510a1 < .
+(26,813 real changes made)
+
+. replace informal = (seguro_empleador == 0) if inlist(p507, 3, 4, 6)
+(24,821 real changes made)
+
+. replace informal = 1 if inlist(p507, 5, 7)
+(7,019 real changes made)
+
+. 
+. * 5. Comparar con la variable oficial
+. numlabel _all, add
+
+. tabulate ocupinf, missing
+
+      situacion de |
+      informalidad |
+  (ocup.principal) |      Freq.     Percent        Cum.
+-------------------+-----------------------------------
+1. empleo informal |     45,801       78.09       78.09
+  2. empleo formal |     12,852       21.91      100.00
+-------------------+-----------------------------------
+             Total |     58,653      100.00
+
+. generate acierto = (informal == (ocupinf == 1)) if ocupinf < . & informal < .
+
+. summarize acierto [aw = fac500a]
+
+    Variable |     Obs      Weight        Mean   Std. Dev.       Min        Max
+-------------+-----------------------------------------------------------------
+     acierto |  58,653  17753907.7    .9891758   .1034755          0          1
+
+. tabulate ocupinf informal [aw = fac500a], cell nofreq
+
+      situacion de |
+      informalidad |       informal
+  (ocup.principal) |         0          1 |     Total
+-------------------+----------------------+----------
+1. empleo informal |      0.35      73.54 |     73.88 
+  2. empleo formal |     25.38       0.73 |     26.12 
+-------------------+----------------------+----------
+             Total |     25.73      74.27 |    100.00 
+
+. tabstat acierto [aw = fac500a], by(p507) statistics(mean n)
+
+Summary for variables: acierto
+     by categories of: p507 (ud. se desempeño en su ocupacion principal o negocio como:)
+
+            p507 |      mean         N
+-----------------+--------------------
+1. empleador o p |  .9968262      2149
+2. trabajador in |  .9994045     24664
+     3. empleado |  .9817578     11886
+       4. obrero |  .9744896     11962
+5. trabajador fa |         1      6872
+6. trabajador de |  .9996893       973
+         7. otro |         1       147
+-----------------+--------------------
+           Total |  .9891758     58653
+--------------------------------------
+
+. tabulate informal cusco [aw = fac500a], column nofreq
+
+           |         cusco
+  informal |         0          1 |     Total
+-----------+----------------------+----------
+         0 |     26.17      16.23 |     25.73 
+         1 |     73.83      83.77 |     74.27 
+-----------+----------------------+----------
+     Total |    100.00     100.00 |    100.00 
+
+. tabulate ocupinf cusco [aw = fac500a], column nofreq
+
+      situacion de |
+      informalidad |         cusco
+  (ocup.principal) |         0          1 |     Total
+-------------------+----------------------+----------
+1. empleo informal |     73.44      83.52 |     73.88 
+  2. empleo formal |     26.56      16.48 |     26.12 
+-------------------+----------------------+----------
+             Total |    100.00     100.00 |    100.00 
+
+. 
+. log close
+      name:  <unnamed>
+       log:  D:\brecha_cusco\resultados/04_validacion_informalidad.log
+  log type:  text
+ closed on:  26 Dec 2026, 16:38:57
+------------------------------------------------------------------------------------------------------------
