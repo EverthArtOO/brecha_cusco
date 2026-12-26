@@ -2,8 +2,8 @@
 
 Análisis empírico con la Encuesta Nacional de Hogares (ENAHO) 2025 del INEI.
 
-**Autor:** [tu nombre]
-**Curso:** [nombre del curso]
+**Autor:** Everth Arturo Quispe Tacca  
+**Curso:** Análisis de datos
 
 ## Pregunta económica
 
